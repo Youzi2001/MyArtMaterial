@@ -11,9 +11,12 @@ export class GameStartup extends Component {
 
         const testData: AllData = createDefaultData();
         testData.tagList = [
-                { id:1, name:'风景'},
-                { id:2, name:'人物'},
-                { id:3, name:'建筑'}
+                { id:1, name:'风景测试111111111111111111'},
+                { id:2, name:'人物测试1111111111111111'},
+                { id:3, name:'建筑测试111111'},
+                { id:4, name:'风景'},
+                { id:5, name:'人物测试1111111111111111'},
+                { id:6, name:'建筑测试111111'}
             ];
         testData.nextIds.tag = 4;
 
