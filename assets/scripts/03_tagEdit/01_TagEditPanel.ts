@@ -31,7 +31,7 @@ export class TagEditPanel extends Component {
     selectedTagListNode: Node = null;
 
     @property(Node)
-    selectedWrapper: Node = null;
+    selectedWrapper: Node = null; 
 
     @property(Label)
     lblNotag: Label = null;
@@ -49,8 +49,7 @@ export class TagEditPanel extends Component {
     private isCorrect: boolean = false;
 
     private allTagList: TagData[] = [];
-    private selectedTagItemList: TagItem[] = [];
-    private saveTagIdLsit: number[] = [];
+    private _selectedTagItemMap: Map<number,TagItem> = new Map();
     private _data: MaterialData = null;
 
 
@@ -166,14 +165,13 @@ export class TagEditPanel extends Component {
         if (this.isCorrect) {
             const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
             const material = allData.materialList.find(m => m.id === this._data.id);
-            material.tags = this.saveTagIdLsit;
+            material.tags = Array.from(this._selectedTagItemMap.keys());
             StorageManager.inst.setObj(STORAGE_KEY,allData);
 
             // 保存完，广播数据变了，带上被改的素材id
             EventManager.emit(EventName.MATERIAL_DATA_CHANGED,this._data.id);
         }
-        this.selectedTagItemList = [];
-        this.saveTagIdLsit = [];
+        this._selectedTagItemMap.clear();
     }
 
     private refreshAllTagListView() {
@@ -194,8 +192,7 @@ export class TagEditPanel extends Component {
             this.allTagListNode.addChild(newItem);
 
             if (hasSelected) {
-                this.selectedTagItemList.push(itemComp);
-                this.saveTagIdLsit.push(tag.id);
+                this._selectedTagItemMap.set(tag.id,itemComp);
             }
         }
 
@@ -213,21 +210,20 @@ export class TagEditPanel extends Component {
 
     private refreshSelectedTagListView() {
 
-        const hasSelected = this.selectedTagItemList.length > 0;
+        const hasSelected = this._selectedTagItemMap.size > 0;
         const flowTransform = this.selectedTagListNode.getComponent(UITransform);
 
         this.lblNotag.node.active = !hasSelected;
         this.selectedTagListNode.removeAllChildren();
 
-        for (let i=0; i<this.saveTagIdLsit.length; i++) {
-            const tagitem = this.selectedTagItemList[i];
-            const tagText = tagitem.text;
+        for (const [tagId,tagItem] of this._selectedTagItemMap) {
+            const tagText = tagItem.text;
             const newItem = instantiate(this.tagItemPrefab);
             const itemComp = newItem.getComponent(TagItem);
             if (itemComp) {
-                itemComp.setTag(tagitem.id,tagText, {size: TagSize.LARGE, selected:true, showBorder: true, showClose:true});
+                itemComp.setTag(tagItem.id,tagText, {size: TagSize.LARGE, selected:true, showBorder: true, showClose:true});
                 itemComp.setBtnCloseClickCallback((clickedItem: TagItem) => {
-                    this.onTagCloseBtnClick(clickedItem,tagitem);
+                    this.onTagCloseBtnClick(clickedItem,tagItem);
                 });
             }
             const innerLayouts = newItem.getComponentsInChildren(Layout);
@@ -250,12 +246,9 @@ export class TagEditPanel extends Component {
 
         // 如果新状态为true，向已选列表中添加标签，反之，删除标签
         if (newSelected) {
-            this.selectedTagItemList.push(item);
-            this.saveTagIdLsit.push(item.id);
+            this._selectedTagItemMap.set(item.id,item);
         } else {
-            const index = this.saveTagIdLsit.indexOf(item.id);
-            this.saveTagIdLsit.splice(index,1);
-            this.selectedTagItemList.splice(index,1);
+            this._selectedTagItemMap.delete(item.id);
         }
 
         this.refreshSelectedTagListView();
@@ -270,8 +263,10 @@ export class TagEditPanel extends Component {
 
     private setData(data:MaterialData) {
         this._data = data;
-        this._selectedTagIdList = this._data.tags;
-        console.log("当前素材数据：",this._data);
+        for (let i=0; i<this._data.tags.length;i++) {
+            const tagId = this._data.tags[i];
+            this._selectedTagItemMap.set(tagId,);
+        }
     }
 }
 

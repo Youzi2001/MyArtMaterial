@@ -1074,37 +1074,11 @@
     },
     "fileId": "c46/YsCPVOJYA4mWEpNYRx",
     "instance": null,
-    "targetOverrides": [
-      {
-        "__id__": 53
-      }
-    ],
+    "targetOverrides": [],
     "nestedPrefabInstanceRoots": [
       {
         "__id__": 28
       }
-    ]
-  },
-  {
-    "__type__": "cc.TargetOverrideInfo",
-    "source": {
-      "__id__": 50
-    },
-    "sourceInfo": null,
-    "propertyPath": [
-      "btnTagEdit"
-    ],
-    "target": {
-      "__id__": 28
-    },
-    "targetInfo": {
-      "__id__": 54
-    }
-  },
-  {
-    "__type__": "cc.TargetInfo",
-    "localID": [
-      "a59mdQHZBFOqTGVFGe4lIC"
     ]
   }
 ]
