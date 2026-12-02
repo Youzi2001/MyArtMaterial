@@ -7,11 +7,12 @@
 */
 
 import { _decorator,PageView, director,SpriteFrame, UITransform, Component, Node, Prefab, instantiate, Layout, ScrollView, find, Button,Sprite, resources } from 'cc';
-import { AllData, STORAGE_KEY, createDefaultData } from '../00_common/02_DataTypes';
+import { AllData, STORAGE_KEY, createDefaultData,TagData } from '../00_common/02_DataTypes';
 import { StorageManager } from '../00_common/03_StorageManager';
 import EventManager, { EventName } from '../00_common/05_EventManager';
-import { MaterialItem } from './02_MaterialItem'; // 引入刚才写的Item脚本
+import { MaterialItem } from './02_MaterialItem'; 
 import { MaterialDetailPanel } from '../02_materialDetail/01_MaterialDetailPanel';
+import { TagItem, TagSize } from '../03_tagEdit/02_TagItem';
 const { ccclass, property } = _decorator;
 
 @ccclass('MaterialPanel')
@@ -40,6 +41,12 @@ export class MaterialPanel extends Component {
     @property(MaterialDetailPanel)
     detailPanel: MaterialDetailPanel = null;
 
+    @property(Node)
+    tagConetnt: Node = null;                // 标签列表容器
+
+    @property(Prefab)
+    tagItemPrefab: Prefab = null;
+
 
 
     private colHeight0 = 0;
@@ -47,6 +54,7 @@ export class MaterialPanel extends Component {
 
     // 模拟的数据源：存储素材图片的路径
     private materialList: string[] = [];
+    private tagList: TagData[] = [];
 
 
 
@@ -54,6 +62,8 @@ export class MaterialPanel extends Component {
         // 加载数据
         const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
         this.materialList = allData.materialList || [];
+        this.tagList = allData.tagList || [];
+        console.log(this.tagList);
 
         // 隐藏其他页面
         this.pageMaterialDetail.active = false;
@@ -61,6 +71,7 @@ export class MaterialPanel extends Component {
 
         // 刷新页面
         this.refreshListView();
+        this.refreshTagConten();
     }
 
 
@@ -172,6 +183,28 @@ export class MaterialPanel extends Component {
         const contentUI = this.materialContent.getComponent(UITransform);
         if (contentUI) {
             contentUI.setContentSize(contentUI.width, Math.max(this.colHeight0,this.colHeight1));
+        }
+    }
+
+    private refreshTagConten() {
+        this.tagConetnt.removeAllChildren();
+        const selectAllItem = instantiate(this.tagItemPrefab);
+        const selectAllItemComp = selectAllItem.getComponent(TagItem);
+        if (selectAllItemComp) {
+            selectAllItemComp.setTag(-1,"全部",{size: TagSize.SMALL, selected: true, showBorder: false, showClose:false});
+        }
+        this.tagConetnt.addChild(selectAllItem);
+        for (let i=0; i<this.tagList.length; i++) {
+            const tag = this.tagList[i];
+            const tagId = tag.id;
+            const tagText = tag.name;
+
+            const tagItem = instantiate(this.tagItemPrefab);
+            const itemComp = tagItem.getComponent(TagItem);
+            if (itemComp) {
+                itemComp.setTag(tagId,tagText,{size: TagSize.SMALL, selected: false, showBorder: false, showClose:false});
+            }
+            this.tagConetnt.addChild(tagItem);
         }
     }
 
