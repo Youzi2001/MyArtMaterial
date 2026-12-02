@@ -44,14 +44,17 @@ export class MaterialDetailPanel extends Component {
         for (let i=0; i<this.materialList.length;i++) {
             const material = this.materialList[i];
 
-            // 获取脚本组件，并设置数据
+            // 先实例化节点，立刻加入PageView，让节点进入场景树
             const newPage = instantiate(this.materialDetailPagePrefab);
+            this.pageViewContent.addPage(newPage);
+
+            // 节点进入场景后，再给组件传数据，此时节点已经激活
             const pageComp = newPage.getComponent(MaterialDetailPage);
             if (pageComp) {
                 pageComp.setData(material);
                 pageComp.setTagEditPanelNode(this.TagEditPanel);
             }
-            this.pageViewContent.addPage(newPage);
+            
         }
 
         // 建页之后，等一帧再跳转

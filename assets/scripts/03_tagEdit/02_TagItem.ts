@@ -34,8 +34,8 @@ interface TagStyle {
 }
 
 const STYLE_MAP: Record<TagSize, TagStyle> = {
-    [TagSize.LARGE]: { fontSize: 22, paddingH: 20, paddingV: 10, borderWidth: 3, radius: 6},
-    [TagSize.SMALL]: { fontSize: 18, paddingH: 12, paddingV: 6, borderWidth: 2, radius: 4},
+    [TagSize.LARGE]: { fontSize: 22, paddingH: 0, paddingV: 20, borderWidth: 3, radius: 6},
+    [TagSize.SMALL]: { fontSize: 18, paddingH: 10, paddingV: 10, borderWidth: 2, radius: 4},
 };
 
 /** 颜色方案：一套选中，一套未选中 */
@@ -124,7 +124,7 @@ export class TagItem extends Component {
         const labelTransform = this.lblTag.node.getComponent(UITransform);
         const selfTransform = this.node.getComponent(UITransform);
         const paddingX = 24;
-        const paddingY = 12;
+        const paddingY = 10;
         const closeBtnWidth = this.showClose ? 24 : 0;
         selfTransform.setContentSize(
             labelTransform.width + paddingX * 2 + closeBtnWidth,
@@ -184,9 +184,11 @@ export class TagItem extends Component {
 
         const style = STYLE_MAP[this.size];
         const labelUI = this.lblTag.getComponent(UITransform)!;
-        const w = labelUI.width + style.paddingH * 2;
-        //const h = labelUI.height + style.paddingV * 2;
-        const h = labelUI.height;
+        const closeBtnWidth = this.showClose ? 10 : 0;
+        
+        const w = labelUI.width + style.paddingV * 2 + closeBtnWidth;
+        //const h = labelUI.height + style.paddingH * 2;
+        const h = labelUI.height - style.paddingH;
 
         const g = this.graphics;
         g.clear();

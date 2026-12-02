@@ -2,12 +2,14 @@
  * 接收完整数据
  */
 
-import { _decorator, Component, Button, Node, Sprite,resources,SpriteFrame,UITransform  } from 'cc';
+import { _decorator, Component, Button, Node, Sprite,instantiate,resources,SpriteFrame,UITransform, Prefab,Layout } from 'cc';
 import { MaterialData } from '../00_common/02_DataTypes';
 import { AllData, STORAGE_KEY, createDefaultData } from '../00_common/02_DataTypes';
 import { StorageManager } from '../00_common/03_StorageManager';
+import { FlowLayout } from '../00_common/04_FlowLayout';
 import EventManager, { EventName } from '../00_common/05_EventManager';
 import { TagEditPanel } from '../03_tagEdit/01_TagEditPanel';
+import { TagItem, TagSize } from '../03_tagEdit/02_TagItem';
 const { ccclass, property } = _decorator;
 
 @ccclass('MaterialDetailPage')
@@ -20,6 +22,17 @@ export class MaterialDetailPage extends Component {
 
     @property(TagEditPanel)
     TagEditPanel: TagEditPanel = null;
+
+    @property(Prefab)
+    tagItemPrefab:Prefab = null; 
+
+    @property(Node)
+    tagContent: Node = null;
+
+    @property(Prefab)
+    btnTagEditPrefab: Prefab = null;
+
+
 
     private _data: MaterialData = null;
     // 绑定的回调函数，必须保留引用以便移除监听
@@ -56,8 +69,7 @@ export class MaterialDetailPage extends Component {
         }
     }
 
-    onLoad() {
-        this.btnTagEdit.node.on(Button.EventType.CLICK, this.onBtnOpenTagEditPage, this);
+    onLoad() {   
     }
 
     public setData(data: MaterialData) {
@@ -75,6 +87,45 @@ export class MaterialDetailPage extends Component {
         const displayWidth = 600;
         const displayHeight = displayWidth * ratio;
         this.loadImage(this._data.fileName,displayWidth,displayHeight);
+
+        // 加载标签列表
+        const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
+        const tagIdList = this._data.tags;
+        console.log("当前素材",this._data);
+        console.log("当前素材标签列表",tagIdList);
+        console.log("所有素材列表",allData);
+        this.tagContent.removeAllChildren();
+
+        for (let i = 0; i < tagIdList.length; i++) {
+            const tagId = tagIdList[i];
+            const tag = allData.tagList.find(tag => tag.id === tagId);
+            console.log(tagId,tag);
+
+            const newItem = instantiate(this.tagItemPrefab);
+            const itemComp = newItem.getComponent(TagItem);
+            if (itemComp) {
+                itemComp.setTag(tagId,tag.name, {size: TagSize.SMALL, selected:true, showBorder: true, showClose:false});
+            }
+
+            // const innerLayouts = newItem.getComponentsInChildren(Layout);
+            // for (const l of innerLayouts) {
+            //     l.updateLayout();
+            // }
+
+            this.tagContent.addChild(newItem);
+        }
+
+        const btnTagEdit = instantiate(this.btnTagEditPrefab);
+        console.log("编辑按钮预制体实例",btnTagEdit)
+        const btnComp = btnTagEdit.getComponent(Button);
+        btnComp.node.on(Button.EventType.CLICK, this.onBtnOpenTagEditPage, this);
+        this.tagContent.addChild(btnTagEdit);
+
+        const flowLayout = this.tagContent.getComponent(FlowLayout);
+        if (flowLayout) {
+            flowLayout.updateLayout();
+        }
+       
     }
 
     private loadImage(path: string, width: number, height:number) {
