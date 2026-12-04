@@ -9,7 +9,7 @@ import { StorageManager } from '../00_common/03_StorageManager';
 import { FlowLayout } from '../00_common/04_FlowLayout';
 import EventManager, { EventName } from '../00_common/05_EventManager';
 import { TagEditPanel } from '../03_tagEdit/01_TagEditPanel';
-import { TagItem, TagSize } from '../03_tagEdit/02_TagItem';
+import { TagItem, TagStyleKey } from '../03_tagEdit/02_TagItem';
 const { ccclass, property } = _decorator;
 
 @ccclass('MaterialDetailPage')
@@ -104,13 +104,8 @@ export class MaterialDetailPage extends Component {
             const newItem = instantiate(this.tagItemPrefab);
             const itemComp = newItem.getComponent(TagItem);
             if (itemComp) {
-                itemComp.setTag(tagId,tag.name, {size: TagSize.SMALL, selected:true, showBorder: true, showClose:false});
+                itemComp.setTag(tagId,tag.name, {styleKey: TagStyleKey.DetailBind, selected:true, showClose:false});
             }
-
-            // const innerLayouts = newItem.getComponentsInChildren(Layout);
-            // for (const l of innerLayouts) {
-            //     l.updateLayout();
-            // }
 
             this.tagContent.addChild(newItem);
         }

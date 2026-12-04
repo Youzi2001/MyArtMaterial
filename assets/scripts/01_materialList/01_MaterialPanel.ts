@@ -12,7 +12,7 @@ import { StorageManager } from '../00_common/03_StorageManager';
 import EventManager, { EventName } from '../00_common/05_EventManager';
 import { MaterialItem } from './02_MaterialItem'; 
 import { MaterialDetailPanel } from '../02_materialDetail/01_MaterialDetailPanel';
-import { TagItem, TagSize } from '../03_tagEdit/02_TagItem';
+import { TagItem, TagStyleKey } from '../03_tagEdit/02_TagItem';
 const { ccclass, property } = _decorator;
 
 @ccclass('MaterialPanel')
@@ -191,7 +191,7 @@ export class MaterialPanel extends Component {
         const selectAllItem = instantiate(this.tagItemPrefab);
         const selectAllItemComp = selectAllItem.getComponent(TagItem);
         if (selectAllItemComp) {
-            selectAllItemComp.setTag(-1,"全部",{size: TagSize.SMALL, selected: true, showBorder: false, showClose:false});
+            selectAllItemComp.setTag(-1,"全部",{styleKey: TagStyleKey.ListFilter, selected:true, showClose:false});
         }
         this.tagConetnt.addChild(selectAllItem);
         for (let i=0; i<this.tagList.length; i++) {
@@ -202,7 +202,7 @@ export class MaterialPanel extends Component {
             const tagItem = instantiate(this.tagItemPrefab);
             const itemComp = tagItem.getComponent(TagItem);
             if (itemComp) {
-                itemComp.setTag(tagId,tagText,{size: TagSize.SMALL, selected: false, showBorder: false, showClose:false});
+                itemComp.setTag(tagId,tagText,{styleKey: TagStyleKey.ListFilter, selected:false, showClose:false});
             }
             this.tagConetnt.addChild(tagItem);
         }

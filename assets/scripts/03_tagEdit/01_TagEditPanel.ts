@@ -4,7 +4,7 @@ import { StorageManager } from '../00_common/03_StorageManager';
 import { FlowLayout } from '../00_common/04_FlowLayout';
 import { MaterialData, TagData } from '../00_common/02_DataTypes';
 import EventManager, { EventName } from '../00_common/05_EventManager';
-import { TagItem, TagSize } from './02_TagItem';
+import { TagItem, TagStyleKey } from './02_TagItem';
 const { ccclass, property } = _decorator;
 
 @ccclass('TagEditPanel')
@@ -184,7 +184,7 @@ export class TagEditPanel extends Component {
             const newItem = instantiate(this.tagItemPrefab);
             const itemComp = newItem.getComponent(TagItem);
             if (itemComp) {
-                itemComp.setTag(tag.id, tagText, {size: TagSize.LARGE, selected: hasSelected, showBorder: true, showClose:false});
+                itemComp.setTag(tag.id, tagText, {styleKey: TagStyleKey.EditAll, selected:hasSelected, showClose:false});
                 itemComp.setClickCallback((clickedItem: TagItem) => {
                     this.changeTagStyle(clickedItem);
                 });
@@ -221,7 +221,7 @@ export class TagEditPanel extends Component {
             const newItem = instantiate(this.tagItemPrefab);
             const itemComp = newItem.getComponent(TagItem);
             if (itemComp) {
-                itemComp.setTag(tagItem.id,tagText, {size: TagSize.LARGE, selected:true, showBorder: true, showClose:true});
+                itemComp.setTag(tagItem.id,tagText, {styleKey: TagStyleKey.EditChosen, selected:true, showClose:true});
                 itemComp.setBtnCloseClickCallback((clickedItem: TagItem) => {
                     this.onTagCloseBtnClick(clickedItem,tagItem);
                 });

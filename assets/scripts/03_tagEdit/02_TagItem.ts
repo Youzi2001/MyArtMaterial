@@ -10,62 +10,79 @@
  * showBorder: true\false
  * showClose: true\false
  * 
- */
-/**
- * 标签状态样式表
+ * 直接把不同页面的样式固定
  */
 
-import { _decorator, Component, Node, Label, Button, Graphics, UITransform, Color, Sprite, UI } from 'cc';
-const { ccclass, property } = _decorator;
-
-/** 尺寸档位 */
-export enum TagSize {
-    LARGE = 0,      // 编辑页 / 编辑页已选列表
-    SMALL = 1,      // 作品详情页 / 作品列表页
-}
-
-/** 尺寸样式表：一个档位打包所有尺寸参数 */
-interface TagStyle {
-    fontSize: number;
-    paddingH: number;
-    paddingV: number;
-    borderWidth: number;
-    radius: number;
-}
-
-const STYLE_MAP: Record<TagSize, TagStyle> = {
-    [TagSize.LARGE]: { fontSize: 22, paddingH: 0, paddingV: 20, borderWidth: 3, radius: 6},
-    [TagSize.SMALL]: { fontSize: 18, paddingH: 10, paddingV: 10, borderWidth: 2, radius: 4},
-};
-
-/** 颜色方案：一套选中，一套未选中 */
+/** 单个标签样式预设 */
 interface TagColors {
     bg: Color;
     border: Color;
     text: Color;
 }
 
-const COLOR_SELECTED: TagColors = {
-    bg: new Color(220, 240, 255, 255),
-    border: new Color(50, 150, 255, 255),
-    text: new Color(50, 150, 255, 255),
-};
+export interface TagStylePreset {
+    fontSize: number;           // 字号
+    paddingH: number;           // 左右内边距
+    paddingV: number;           // 上下内边距
+    radius: number;             // 圆角
+    showBorder: boolean;        // 该页面是否有边框
+    borderWidth: number;        // 边框线宽（showBorder 为 false 时忽略）
+    closeBtnWidth: number;      // 关闭按钮占位宽（showClose时才计入）
+    selected: TagColors;        // 选中态配色
+    unselected: TagColors;      // 未选中态配色
+}
 
-const COLOR_UNSELECTED: TagColors = {
-    bg: new Color(255, 255, 255, 255),
-    border: new Color(200, 200, 200, 255),
-    text: new Color(0, 0, 0, 255),
-};
+/** 样式名：按页面/用途命名 */
+export enum TagStyleKey {
+    /** 1、标签编辑页 * 全部候选标签（点击切换选中） */
+    EditAll = 'EditAll',
+    /** 2、标签编辑页 * 已选标签（点击移除） */
+    EditChosen = 'EditChosen',
+    /** 3、素材详情页 * 绑定标签展示（只读） */
+    DetailBind = 'DetailBind',
+    /** 4、素材列表页 * 筛选标签（点击切换选中） */
+    ListFilter = 'ListFilter',
+}
+
+/** 样式预设配置 */
+export const TAG_STYLE_MAP: Record<TagStyleKey, TagStylePreset> = {
+    [TagStyleKey.EditAll]: {
+        fontSize: 22, paddingH: 24, paddingV: 10, radius: 6,
+        showBorder: true, borderWidth: 3, closeBtnWidth: 24,
+        selected: { bg:'#DCF0FF', border:'#3296FF', text:'#3296FF' },
+        unselected: { bg: '#FFFFFF', border:'#C8C8C8', text:'#000000' },
+    },
+    [TagStyleKey.EditChosen]:{
+        fontSize: 22, paddingH: 24, paddingV: 10, radius: 6,
+        showBorder: true, borderWidth: 3, closeBtnWidth: 24,
+        selected: { bg:'#DCF0FF', border:'#3296FF', text:'#3296FF' },
+        unselected: { bg: '#FFFFFF', border:'#C8C8C8', text:'#000000' },
+    },
+    [TagStyleKey.DetailBind]:{
+        fontSize: 18, paddingH: 24, paddingV: 10, radius: 6,
+        showBorder: true, borderWidth: 2, closeBtnWidth: 24,
+        selected: { bg:'#DCF0FF', border:'#3296FF', text:'#3296FF' },
+        unselected: { bg: '#FFFFFF', border:'#C8C8C8', text:'#000000' },
+    },
+    [TagStyleKey.ListFilter]:{
+        fontSize: 18, paddingH: 24, paddingV: 10, radius: 6,
+        showBorder: false, borderWidth: 2, closeBtnWidth: 24,
+        selected: { bg:'#DCF0FF', border:'#3296FF', text:'#3296FF' },
+        unselected: { bg: '#FFFFFF', border:'#C8C8C8', text:'#000000' },
+    },
+}
 
 export interface TagConfig {
-    size?: TagSize;
+    styleKey?: TagStyleKey;     // 选哪套固定样式，默认EditAll
     selected?: boolean;
-    showBorder?: boolean;
     showClose?: boolean;
 }
 
 
+
 //==================================== 主脚本 ===================================
+import { _decorator, Component, Node, Label, Button, Graphics, UITransform, Color, Sprite, UI } from 'cc';
+const { ccclass, property } = _decorator;
 
 @ccclass('TagItem')
 export class TagItem extends Component {
@@ -81,12 +98,12 @@ export class TagItem extends Component {
     @property(Graphics)
     graphics: Graphics = null;
 
-    private size: TagSize = TagSize.LARGE;
     private selected: boolean = false;
-    private showBorder: boolean = true;
     private showClose: boolean = false;
     public text: string = '';
     public id: number = -1;
+
+    private tagStyleKey: TagStyleKey = TagStyleKey.EditAll;
 
     private _clickCallback: tagClickback = null;
     private btnCloseClickCallback: btnClickback = null;
@@ -105,45 +122,72 @@ export class TagItem extends Component {
     /**
      * 对外统一接口：一次配置所有状态
      */
-    public setTag(id:number,text: string, config?: TagConfig) {
-        this.size = config?.size ?? TagSize.LARGE;
+    public setTag(id:number, text: string, config?: TagConfig) {
+        this._style = TAG_STYLE_MAP[config?.styleKey ?? TagStyleKey.EditAll];
         this.selected = config?.selected ?? false;
-        this.showBorder = config?.showBorder ?? true;
         this.showClose = config?.showClose ?? false;
         this.id = id;
 
-        //1.关闭按钮显隐
         this.setClosebtn(this.showClose);
-
-        //2.设文字（会改变Label尺寸）
         this.text = text;
         this.lblTag.string = text;
-        // 强制Label立刻计算文本尺寸，不用等待下一帧
-        this.lblTag.updateRenderData(true);
-        // 手动把标签节点的宽高同步设置为Label尺寸+内边距
-        const labelTransform = this.lblTag.node.getComponent(UITransform);
-        const selfTransform = this.node.getComponent(UITransform);
-        const paddingX = 24;
-        const paddingY = 10;
-        const closeBtnWidth = this.showClose ? 24 : 0;
-        selfTransform.setContentSize(
-            labelTransform.width + paddingX * 2 + closeBtnWidth,
-            labelTransform.height + paddingY * 2
-        );
+        this.lblTag.updateRenderData(true);     // 先让 Label 按新字号重算宽高
 
-
-        // 最后设置选中态、关闭等样式
-        //3.应用尺寸样式（字号、内边距）
         this.applySizeStyle();
-
-        //4.应用颜色（背景、边框、文字）
         this.applyColor();
 
-        //5.等一帧后重绘（Label尺寸下一帧才会更新）
-        this.scheduleOnce(() => {
-            this.redraw();
-        });
+        const labelUI = this.lblTag.node.getComponent(UITransform)!;
+        const { w, h } = this.measure(labelUI);
+        this.node.getComponent(UITransform)!.setContentSize(w,h);
+
+        this.scheduleOnce(() => this.redraw());
     }
+
+    private toColor(hex: string): Color {
+        return new Color().fromHEX(hex);
+    }
+
+    /** 应用选中/未选中颜色 */
+    private applyColor() {
+        const colors = this.selected ? this._style.selected : this._style.unselected;
+
+        // 文字色
+        this.lblTag.color = this.toColor(c.text);
+        this.lblClose.color = this.toColor(c.text);
+    }
+
+    /** 重绘背景+边框 */
+    private redraw() {
+        const s = this._style;
+        const labelUI = this.lblTag.getComponent(UITransform)!;
+        const { w, h } = this.measure(labelUI);
+        const c = this.selected ? s.selected : s.unselected;
+        const g = this.graphics;
+        g.clear();
+
+        //1.背景填充
+        g.fillColor = this.toColor(c.bg);
+        g.roundRect(Math.round(-w/2), Math.round(-h/2), w, h, s.radius);
+        g.fill();
+
+        //2.边框
+        if (s.showBorder) {
+            g.lineWidth = s.borderWidth;
+            g.strokeColor = this.toColor(c.border);
+            g.roundRect(Math.round(-w/2), Math.round(-h/2), w, h, s.radius);
+            g.stroke();
+        }
+    }
+
+    private measure(labelUI: UITransform): { w: number, h: number } {
+        const s = this._style;
+        const closeW = this.showClose ? s.closeBtnWidth : 0;
+        return {
+            w: labelUI.width + s.paddingH * 2 + closeW,
+            h: labelUI.height + s.paddingV * 2,
+        }
+    }
+
 
     /** 只切选中态（列表页点击切换时用，最快） */
     public setSelected(selected: boolean) {
@@ -159,59 +203,16 @@ export class TagItem extends Component {
 
     /** 应用尺寸档位 */
     private applySizeStyle() {
-        const style = STYLE_MAP[this.size];
+        const style = TAG_STYLE_MAP[this.size];
         this.lblTag.fontSize = style.fontSize;
 
         // 强制刷新 Label 的 UITransform 尺寸
         this.lblTag.updateRenderData(true);     // true = 强制重算
     }
 
-    /** 应用选中/未选中颜色 */
-    private applyColor() {
-        const colors = this.selected ? COLOR_SELECTED : COLOR_UNSELECTED;
 
-        // 文字色
-        this.lblTag.color = colors.text;
-        this.lblClose.color = colors.text;
 
-        // 背景色
-        const bg = this.node.getChildByName('bg');
-    }
 
-    /** 重绘背景+边框 */
-    private redraw() {
-        if (!this.graphics || !this.lblTag) return;
-
-        const style = STYLE_MAP[this.size];
-        const labelUI = this.lblTag.getComponent(UITransform)!;
-        const closeBtnWidth = this.showClose ? 10 : 0;
-        
-        const w = labelUI.width + style.paddingV * 2 + closeBtnWidth;
-        //const h = labelUI.height + style.paddingH * 2;
-        const h = labelUI.height - style.paddingH;
-
-        const g = this.graphics;
-        g.clear();
-
-        const colors = this.selected ? COLOR_SELECTED : COLOR_UNSELECTED;
-
-        //1.背景填充
-        g.fillColor = colors.bg;
-        g.roundRect(Math.round(-w/2), Math.round(-h/2), w, h, style.radius);
-        g.fill();
-
-        //2.边框
-        if (this.showBorder) {
-            g.lineWidth = style.borderWidth;
-            g.strokeColor = colors.border;
-            g.roundRect(Math.round(-w/2), Math.round(-h/2), w, h, style.radius);
-            g.stroke();
-        }
-    }
-
-    // start() {
-    //     this.setTag("风景", {size: TagSize.LARGE, selected:true, showBorder: true});
-    // }
 
 
     onLoad() {
