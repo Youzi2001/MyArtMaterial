@@ -1,12 +1,14 @@
-import { _decorator, Component, Node, instantiate, Sprite, Color, Label, Layout, EventTouch,UITransform, tween, Vec3, Prefab } from 'cc';
-import { AllData, STORAGE_KEY, createDefaultData } from '../common/DataTypes';
-import { StorageManager } from '../common/StorageManager';
-import { FlowLayout } from '../common/FlowLayout';
-import { TagItem, TagSize } from './TagItem';
+import { _decorator, Component, Node, instantiate, Sprite,Button, Color, Label, Layout, EventTouch,UITransform, tween, Vec3, Prefab } from 'cc';
+import { AllData, STORAGE_KEY, createDefaultData } from '../00_common/02_DataTypes';
+import { StorageManager } from '../00_common/03_StorageManager';
+import { FlowLayout } from '../00_common/04_FlowLayout';
+import { MaterialData, TagData } from '../00_common/02_DataTypes';
+import EventManager, { EventName } from '../00_common/05_EventManager';
+import { TagItem, TagStyleKey } from './02_TagItem';
 const { ccclass, property } = _decorator;
 
-@ccclass('TagEditPage')
-export class TagEditPage extends Component {
+@ccclass('TagEditPanel')
+export class TagEditPanel extends Component {
     @property(Prefab)
     tagItemPrefab: Prefab = null;
 
@@ -25,6 +27,18 @@ export class TagEditPage extends Component {
     @property(Node)
     allTagListNode: Node = null;
 
+    @property(Node)
+    selectedTagListNode: Node = null;
+
+    @property(Node)
+    selectedWrapper: Node = null; 
+
+    @property(Label)
+    lblNotag: Label = null;
+
+    @property(Button)
+    btnCorrect: Button = null;
+
     private topHeight: number = 0;
 
     private startTouchY: number = 0;    //手指按下时的y
@@ -32,16 +46,19 @@ export class TagEditPage extends Component {
     private panelHeight: number = 0;
 
     private isDragging: boolean = false;
+    private isCorrect: boolean = false;
 
-    private allTagList: string[] = [];
+    private allTagList: TagData[] = [];
+    private _selectedTagItemMap: Map<number,TagItem> = new Map();
+    private _data: MaterialData = null;
+
 
     onLoad() {
         const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
         this.allTagList = allData.tagList || [];
-        console.log("已有标签列表：",this.allTagList);
+
         this.panelHeight = this.panel.getComponent(UITransform).height;
         this.topHeight = this.top.getComponent(UITransform).height;
-        this.refreshAllTagListView();
 
         this.panel.on(Node.EventType.TOUCH_START, this.onTouchStart, this);
         this.panel.on(Node.EventType.TOUCH_MOVE, this.onTouchMove, this);
@@ -97,6 +114,7 @@ export class TagEditPage extends Component {
             .to(0.25, { position: new Vec3(0, targetY, 0)}, { easing: 'quadOut'})
             .call(() => {
                 if (targetY == closeY) {
+                    this.isCorrect = false;
                     this.closePanel();
                 }
             })
@@ -117,9 +135,22 @@ export class TagEditPage extends Component {
             && localPos.y >= -h * ay && localPos.y <= h * (1-ay);
     }
 
-    public openPanel() {
+
+    /** 点击确认按钮，保存修改信息 */
+    public onBtnCorrect() {
+        this.isCorrect = true;
+        this.closePanel();
+    }
+
+
+    public openPanel(data?: any) {
+        this.isCorrect = false;
+        if (data) {
+            this.setData(data);
+        }
         this.drawer.active = true;
         this.refreshAllTagListView();
+        this.refreshSelectedTagListView();
 
         this.panelHeight = this.panel.getComponent(UITransform).height;
         this.panel.setPosition(0, -this.panelHeight, 0);
@@ -131,6 +162,16 @@ export class TagEditPage extends Component {
     public closePanel() {
         this.drawer.active = false;
         this.panel.setPosition(0,-this.panelHeight,0);
+        if (this.isCorrect) {
+            const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
+            const material = allData.materialList.find(m => m.id === this._data.id);
+            material.tags = Array.from(this._selectedTagItemMap.keys());
+            StorageManager.inst.setObj(STORAGE_KEY,allData);
+
+            // 保存完，广播数据变了，带上被改的素材id
+            EventManager.emit(EventName.MATERIAL_DATA_CHANGED,this._data.id);
+        }
+        this._selectedTagItemMap.clear();
     }
 
     private refreshAllTagListView() {
@@ -138,13 +179,21 @@ export class TagEditPage extends Component {
         for (let i = 0; i < this.allTagList.length; i ++) {
             const tag = this.allTagList[i];
             const tagText = tag.name;
+            let hasSelected = this._data.tags.includes(tag.id);
 
             const newItem = instantiate(this.tagItemPrefab);
             const itemComp = newItem.getComponent(TagItem);
             if (itemComp) {
-                itemComp.setTag(tagText, {size: TagSize.LARGE, selected:false, showBorder: true});
+                itemComp.setTag(tag.id, tagText, {styleKey: TagStyleKey.EditAll, selected:hasSelected, showClose:false});
+                itemComp.setClickCallback((clickedItem: TagItem) => {
+                    this.changeTagStyle(clickedItem);
+                });
             }
             this.allTagListNode.addChild(newItem);
+
+            if (hasSelected) {
+                this._selectedTagItemMap.set(tag.id,itemComp);
+            }
         }
 
         const btnAddTagNode = instantiate(this.btnAddTagPrefab); 
@@ -157,7 +206,68 @@ export class TagEditPage extends Component {
                 flowLayout.updateLayout();
             }
         }, 0);
+    }
+
+    private refreshSelectedTagListView() {
+
+        const hasSelected = this._selectedTagItemMap.size > 0;
+        const flowTransform = this.selectedTagListNode.getComponent(UITransform);
+
+        this.lblNotag.node.active = !hasSelected;
+        this.selectedTagListNode.removeAllChildren();
+
+        for (const [tagId,tagItem] of this._selectedTagItemMap) {
+            const tagText = tagItem.text;
+            const newItem = instantiate(this.tagItemPrefab);
+            const itemComp = newItem.getComponent(TagItem);
+            if (itemComp) {
+                itemComp.setTag(tagItem.id,tagText, {styleKey: TagStyleKey.EditChosen, selected:true, showClose:true});
+                itemComp.setBtnCloseClickCallback((clickedItem: TagItem) => {
+                    this.onTagCloseBtnClick(clickedItem,tagItem);
+                });
+            }
+            const innerLayouts = newItem.getComponentsInChildren(Layout);
+            for (const l of innerLayouts) {
+                l.updateLayout();
+            }
+
+            this.selectedTagListNode.addChild(newItem);
         }
+
+        const flowLayout = this.selectedTagListNode.getComponent(FlowLayout);
+        if (flowLayout) {
+            flowLayout.updateLayout();
+        }
+    }
+
+    private changeTagStyle(item:TagItem) {
+        const newSelected = !item.selected;
+        item.setSelected(newSelected);
+
+        // 如果新状态为true，向已选列表中添加标签，反之，删除标签
+        if (newSelected) {
+            this._selectedTagItemMap.set(item.id,item);
+        } else {
+            this._selectedTagItemMap.delete(item.id);
+        }
+
+        this.refreshSelectedTagListView();
+    }
+
+    private onTagCloseBtnClick(selectedItem:TagItem,item:TagItem) {
+        this.changeTagStyle(selectedItem);
+
+        const newSelected = !item.selected;
+        item.setSelected(newSelected);
+    }
+
+    private setData(data:MaterialData) {
+        this._data = data;
+        for (let i=0; i<this._data.tags.length;i++) {
+            const tagId = this._data.tags[i];
+            this._selectedTagItemMap.set(tagId,);
+        }
+    }
 }
 
 

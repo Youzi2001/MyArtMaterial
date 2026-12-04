@@ -7,86 +7,71 @@
 */
 
 import { _decorator,PageView, director,SpriteFrame, UITransform, Component, Node, Prefab, instantiate, Layout, ScrollView, find, Button,Sprite, resources } from 'cc';
-import { MaterialItem } from './MaterialItem'; // 引入刚才写的Item脚本
-import { MaterialDetailPage } from './MaterialDetailPage'; 
-import { ConfirmDialog } from '../common/ConfirmDialog';
-import { AllData, STORAGE_KEY, createDefaultData } from '../common/DataTypes';
-import { StorageManager } from '../common/StorageManager';
+import { AllData, STORAGE_KEY, createDefaultData,TagData } from '../00_common/02_DataTypes';
+import { StorageManager } from '../00_common/03_StorageManager';
+import EventManager, { EventName } from '../00_common/05_EventManager';
+import { MaterialItem } from './02_MaterialItem'; 
+import { MaterialDetailPanel } from '../02_materialDetail/01_MaterialDetailPanel';
+import { TagItem, TagStyleKey } from '../03_tagEdit/02_TagItem';
 const { ccclass, property } = _decorator;
 
 @ccclass('MaterialPanel')
 export class MaterialPanel extends Component {
     @property(Prefab)
-    itemPrefab: Prefab = null; // 绑定 MaterialItem.prefab
-
-    @property(Prefab)
-    MaterialDetailPagePrefab: Prefab = null;
+    itemPrefab: Prefab = null;              // 素材项预制体
 
     @property(Node)
-    contentNode: Node = null; // 绑定 ScrollView 下的 content 节点
+    materialContent: Node = null;           // 素材列表容器节点
 
     @property(Node)
-    col0: Node = null;
+    col0: Node = null;                      // 第一列列表
 
     @property(Node)
-    col1: Node = null;
-
-    @property(Sprite)
-    bigImageSprite: Sprite = null; // 弹窗里的大图
-
-    @property(Node)
-    previewPopup: Node = null; //弹窗根节点
+    col1: Node = null;                      // 第二列列表
 
     @property(Button)
-    btnClose: Button = null; // 关闭按钮
+    btnUpload: Button = null;               // 上传素材按钮
+
+    @property(Node)
+    pageMaterialDetail: Node = null;        // 素材详情页根节点
+
+    @property(Node)
+    pageTagEdit: Node = null;               // 标签编辑页根节点
+
+    @property(MaterialDetailPanel)
+    detailPanel: MaterialDetailPanel = null;
+
+    @property(Node)
+    tagConetnt: Node = null;                // 标签列表容器
 
     @property(Prefab)
-    confirmDialogPrefab: Prefab = null;
+    tagItemPrefab: Prefab = null;
 
-    @property(Node)
-    materialDetailPanel: Node = null;
 
-    @property(PageView)
-    pageView: PageView = null;
-
-    @property(Node)
-    drawer: Node = null;
-
-    private confirmDialogNode: Node = null;
-    private confirmDialogComp: ConfirmDialog = null;
 
     private colHeight0 = 0;
     private colHeight1 = 0;
 
     // 模拟的数据源：存储素材图片的路径
     private materialList: string[] = [];
+    private tagList: TagData[] = [];
 
 
 
     onLoad(){
+        // 加载数据
         const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
         this.materialList = allData.materialList || [];
-        console.log(this.materialList);
+        this.tagList = allData.tagList || [];
+        console.log(this.tagList);
 
-        // 关闭按钮监听
-        this.btnClose.node.on(Button.EventType.CLICK, this.hidePreview,this);
+        // 隐藏其他页面
+        this.pageMaterialDetail.active = false;
+        this.pageTagEdit.active = false;
 
-        // 弹窗默认隐藏
-        this.previewPopup.active = false;
-        this.materialDetailPanel.active = false;
-        this.drawer.active = false;
+        // 刷新页面
         this.refreshListView();
-
-
-       // 预先实例化弹窗，挂到 Canvas 下
-        if (this.confirmDialogPrefab) {
-            this.confirmDialogNode = instantiate(this.confirmDialogPrefab);
-            this.confirmDialogComp = this.confirmDialogNode.getComponent(ConfirmDialog);
-
-            // 挂到 Canvas 下（和 MaterialPanel 同级或更高）
-            const canvas = find('Canvas');
-            canvas.addChild(this.confirmDialogNode);
-        }
+        this.refreshTagConten();
     }
 
 
@@ -110,7 +95,7 @@ export class MaterialPanel extends Component {
             const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
             const newMaterial : MaterialData = {
                 id: allData.nextIds.material,
-                name: newMaterialPath,
+                fileName: newMaterialPath,
                 tags: [],
                 height: originalHeight,
                 width: originalWidth,
@@ -125,6 +110,8 @@ export class MaterialPanel extends Component {
             this.refreshListView();
         });
     }
+
+
 
     /**
      * 更新数据模型
@@ -154,7 +141,6 @@ export class MaterialPanel extends Component {
             const ratio = material.height / material.width;
             const displayWidth = 355;
             const displayHeight = displayWidth * ratio
-            console.log("图片尺寸：",displayWidth,displayHeight)
 
             // 1、实例化预制体 + 设置尺寸锚点
             const newItem = instantiate(this.itemPrefab);
@@ -184,14 +170,9 @@ export class MaterialPanel extends Component {
             const itemComp = newItem.getComponent(MaterialItem);
             if (itemComp) {
                 // 注入路径和索引
-                itemComp.setMaterial(path);
-                itemComp.setIndex(i);
-                //itemComp.setPath(path);
+                itemComp.setData(material,i);
                 // 注入点击回调
-                //itemComp.setClickCallback(this.showPreview.bind(this));
-                itemComp.setClickCallback(this.showMaterialDetailPage.bind(this));
-                // 注入长按回调
-                itemComp.setLongPressCallback(this.onItemLongPress.bind(this));
+                itemComp.setClickCallback(this.openMaterialDetailPage.bind(this));
             }
 
             //5、加到目标列
@@ -199,81 +180,47 @@ export class MaterialPanel extends Component {
         }
         
         // C.【关键】撑开content高度
-        const contentUI = this.contentNode.getComponent(UITransform);
+        const contentUI = this.materialContent.getComponent(UITransform);
         if (contentUI) {
             contentUI.setContentSize(contentUI.width, Math.max(this.colHeight0,this.colHeight1));
         }
     }
-    
 
-    /**显示大图预览 */
-    private showPreview(path: string) {
-        // 去掉末尾的 /spriteFrame
-        const cleanPath = path.replace(/\/spriteFrame$/, '');
-        console.log('【预览路径】', path);
-        resources.load(path, SpriteFrame, (err,spriteFrame) => {
-            if (err) return console.error(err);
-            this.bigImageSprite.spriteFrame = spriteFrame;
-            this.previewPopup.active = true;
-        })
-    }
-
-    /** 关闭预览 */
-    private hidePreview() {
-        this.previewPopup.active = false;
-    }
-
-
-    /** 打开素材详情页 */
-    private showMaterialDetailPage(index: number) {
-
-        this.materialDetailPanel.active = true;
-        this.pageView.removeAllPages();
-
-        for (let i=0; i<this.materialList.length; i++) {
-            const material = this.materialList[i];
-            const path = material.name;
-            const ratio = material.height / material.width;
-            const displayWidth = 600;
-            const displayHeight = displayWidth * ratio;
-            const maDetailPage = instantiate(this.MaterialDetailPagePrefab);
-            const maDetailPageComp = maDetailPage.getComponent(MaterialDetailPage);
-            if (maDetailPageComp) {
-                maDetailPageComp.setDetailPageImage(path,displayWidth,displayHeight);
-            }
-            this.pageView.addPage(maDetailPage);
+    private refreshTagConten() {
+        this.tagConetnt.removeAllChildren();
+        const selectAllItem = instantiate(this.tagItemPrefab);
+        this.tagConetnt.addChild(selectAllItem);
+        const selectAllItemComp = selectAllItem.getComponent(TagItem);
+        if (selectAllItemComp) {
+            selectAllItemComp.setTag(-1,"全部",{styleKey: TagStyleKey.ListFilter, selected:true, showClose:false});
         }
-
-        this.pageView.scrollToPage(index,0);
         
-    }
-
-    private onItemLongPress(index: number) {
-        console.log('【Panel收到长按】 index=', index);
-
-        if (!this.confirmDialogComp) {
-            console.error('弹窗组件未初始化');
-            return;
+        for (let i=0; i<this.tagList.length; i++) {
+            const tag = this.tagList[i];
+            const tagId = tag.id;
+            const tagText = tag.name;
+            const tagItem = instantiate(this.tagItemPrefab);
+            this.tagConetnt.addChild(tagItem);
+            const itemComp = tagItem.getComponent(TagItem);
+            if (itemComp) {
+                itemComp.setTag(tagId,tagText,{styleKey: TagStyleKey.ListFilter, selected:false, showClose:false});
+            }
+            
         }
 
-        this.confirmDialogComp.open(
-            '确认删除',
-            '确定要删除这条素材吗？',
-            () => {
-                // 点确定
-                console.log('用户确认删除 index= ', index);
-                this.deleteMaterial(index);
-            },
-            () => {
-                // 点取消
-                console.log('用户取消删除');
-            }
-        )
+        const layout = this.tagConetnt.getComponent(Layout);
+        if (layout) {
+            layout.updateLayout();
+        }
     }
 
-    private hideDetailPage() {
-        this.materialDetailPanel.active = false;
+
+    private openMaterialDetailPage = (data: MaterialData, index: number) => {
+        console.log("当前点击位置",index);
+        this.detailPanel.setIndex(index);
+        this.detailPanel.node.active = true;
     }
+
 
     /** 删除指定索引的素材 */
     private deleteMaterial(index: number) {

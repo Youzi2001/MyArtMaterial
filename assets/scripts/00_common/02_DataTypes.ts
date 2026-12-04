@@ -42,6 +42,9 @@ export interface AllData {
     themeList: ThemeData[];
     artworkList:ArtworkData[];
     nextIds: NextIds;
+    // 标签id到素材id的映射
+    // 用于快速筛选
+    tagRelationMap: Record<number,number[]>;
 }
 
 
@@ -54,6 +57,7 @@ export function createDefaultData(): AllData {
         tagList: [],
         themeList: [],
         artworkList: [],
-        nextIds: { material:1, tag: 1, theme: 1, artwork: 1}
+        nextIds: { material:1, tag: 1, theme: 1, artwork: 1},
+        tagRelationMap:{}
     };
 }
