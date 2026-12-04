@@ -55,6 +55,8 @@ export class MaterialPanel extends Component {
     // 模拟的数据源：存储素材图片的路径
     private materialList: string[] = [];
     private tagList: TagData[] = [];
+    private filterTagId: number = -1;
+    private showMaterialIdList: string[] = [];
 
 
 
@@ -63,7 +65,10 @@ export class MaterialPanel extends Component {
         const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
         this.materialList = allData.materialList || [];
         this.tagList = allData.tagList || [];
-        console.log(this.tagList);
+        this.tagList.unshift({id:-1,name:"全部"});
+
+        this.showMaterialIdList = allData.tagRelationMap[this.filterTagId];
+        
 
         // 隐藏其他页面
         this.pageMaterialDetail.active = false;
@@ -135,8 +140,9 @@ export class MaterialPanel extends Component {
         const itemGap = 10;
 
         //B.遍历数据，创建对应的Item
-        for (let i = 0; i < this.materialList.length; i++) {
-            const material = this.materialList[i];
+        for (let i = 0; i < this.showMaterialIdList.length; i++) {
+            const materialId = this.showMaterialIdList[i];
+            const material = this.materialList.find(m => m.id === materialId);
             const path = material.name;
             const ratio = material.height / material.width;
             const displayWidth = 355;
@@ -174,7 +180,6 @@ export class MaterialPanel extends Component {
                 // 注入点击回调
                 itemComp.setClickCallback(this.openMaterialDetailPage.bind(this));
             }
-
             //5、加到目标列
             targetCol.addChild(newItem);
         }
@@ -188,30 +193,41 @@ export class MaterialPanel extends Component {
 
     private refreshTagConten() {
         this.tagConetnt.removeAllChildren();
-        const selectAllItem = instantiate(this.tagItemPrefab);
-        this.tagConetnt.addChild(selectAllItem);
-        const selectAllItemComp = selectAllItem.getComponent(TagItem);
-        if (selectAllItemComp) {
-            selectAllItemComp.setTag(-1,"全部",{styleKey: TagStyleKey.ListFilter, selected:true, showClose:false});
-        }
         
         for (let i=0; i<this.tagList.length; i++) {
             const tag = this.tagList[i];
             const tagId = tag.id;
             const tagText = tag.name;
+            const hasSelected: boolean = (tag.id === this.filterTagId);
             const tagItem = instantiate(this.tagItemPrefab);
             this.tagConetnt.addChild(tagItem);
             const itemComp = tagItem.getComponent(TagItem);
             if (itemComp) {
-                itemComp.setTag(tagId,tagText,{styleKey: TagStyleKey.ListFilter, selected:false, showClose:false});
+                itemComp.setTag(tagId,tagText,{styleKey: TagStyleKey.ListFilter, selected:hasSelected, showClose:false});
+                itemComp.setClickCallback((clickedItem: TagItem) => {
+                    this.onTagFilterClick(clickedItem);
+                });
             }
-            
         }
 
         const layout = this.tagConetnt.getComponent(Layout);
         if (layout) {
             layout.updateLayout();
         }
+    }
+
+    
+    private onTagFilterClick(item:TagItem) {
+        const newSelected = !item.selected;
+        item.setSelected(newSelected);
+        this.filterTagId = item.id;
+
+        const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
+        this.showMaterialIdList = allData.tagRelationMap[this.filterTagId];
+        
+        this.refreshTagConten();
+        // 加上筛选功能
+        this.refreshListView();
     }
 
 

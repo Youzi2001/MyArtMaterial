@@ -22,7 +22,7 @@ export class GameStartup extends Component {
             { id:2, fileName: 'textures/default_material/spriteFrame',width:1590, height: 468,tags:[]}
         ];
         testData.nextIds.material = 3;
-        testData.tagRelationMap = {1:[1]};
+        testData.tagRelationMap = {'-1':[1,2],1:[1],2:[1],3:[]};
 
         StorageManager.inst.setObj(STORAGE_KEY, testData);
     }
