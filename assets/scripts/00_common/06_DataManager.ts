@@ -1,5 +1,6 @@
 import { StorageManager } from './03_StorageManager';
-import { EventName, EventManager } from './05_EventManager';
+import EventManager, { EventName } from './05_EventManager';
+import { AllData, STORAGE_KEY, createDefaultData,TagData } from  './02_DataTypes';
 
 export class DataManager {
     private static _inst: DataManager;
@@ -9,7 +10,6 @@ export class DataManager {
     }
 
     private _data: AllData;
-    private readonly KEY = "allData";
     private readonly DEF : AllData = {
         materialList: [],
         tagList: [],
@@ -19,12 +19,12 @@ export class DataManager {
         tagRelationMap:{}
     };
 
-    private constructor() { this._data = { ...this.DEF };}
+    private constructor() { this._data = createDefaultData();}
 
     /** 启动时调用一次 */
     public init(): void {
         this.load();
-        EventManager.instance.on(EventName.MATERIAL_DATA_CHANGED, this.onDataChanged, this);
+        EventManager.on(EventName.MATERIAL_DATA_CHANGED, this.onDataChanged, this);
         this.rebuildTagIndex();
     }
     
@@ -39,28 +39,42 @@ export class DataManager {
             for (const tagId of m.tags) {
                 (map[tagId] ||= []).push(m.id);
             }
+            (map[-1] ||= []).push(m.id);
         }
         this._data.tagRelationMap = map;
     }
 
     public getMaterialsByTag(tagId: number): MaterialData[] {
         const ids = new Set(this._data.tagRelationMap[tagId] || []);
-        return this._data.materialList.fillter(m => ids.has(m.id));
+        return this._data.materialList.filter(m => ids.has(m.id));
     }
 
     // 写操作：改完只派发广播
     public addMaterial(info: Omit<MaterialData,'id'>): MaterialData {
         const m: MaterialData = { ...info, id: this._data.nextIds.material++};
         this._data.materialList.push(m);
-        EventManager.instance.emit(EventName.MATERIAL_DATA_CHANGED);
+        EventManager.emit(EventName.MATERIAL_DATA_CHANGED);
+        this.rebuildTagIndex();
         return m;
     }
 
-    private save(): void { StorageManager.inst.setObj(this.KEY, this._data); }
+    private save(): void { StorageManager.inst.setObj(STORAGE_KEY, this._data); }
 
     private load(): void {
-        const raw = StorageManager.inst.getObj(this.KEY,null);
+        const raw = StorageManager.inst.getObj(STORAGE_KEY,null);
         if (raw) this._data = Object.assign({}, this.DEF, raw);
+    }
+
+    public getAllMaterials(): MaterialData[] {
+        return this._data.materialList;
+    }
+
+    public getTagRelationMap(): Record<number,number[]> {
+        return this._data.tagRelationMap;
+    }
+
+    public getAllTags(): TagData[] {
+        return this._data.tagList;
     }
 }
 

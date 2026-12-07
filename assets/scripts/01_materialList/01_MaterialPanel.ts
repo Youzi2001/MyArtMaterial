@@ -13,6 +13,7 @@ import EventManager, { EventName } from '../00_common/05_EventManager';
 import { MaterialItem } from './02_MaterialItem'; 
 import { MaterialDetailPanel } from '../02_materialDetail/01_MaterialDetailPanel';
 import { TagItem, TagStyleKey } from '../03_tagEdit/02_TagItem';
+import { DataManager } from '../00_common/06_DataManager';
 const { ccclass, property } = _decorator;
 
 @ccclass('MaterialPanel')
@@ -56,19 +57,16 @@ export class MaterialPanel extends Component {
     private materialList: string[] = [];
     private tagList: TagData[] = [];
     private filterTagId: number = -1;
-    private showMaterialIdList: string[] = [];
+    private showMaterialList: string[] = [];
 
 
 
     onLoad(){
         // 加载数据
-        const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
-        this.materialList = allData.materialList || [];
-        this.tagList = allData.tagList || [];
-        this.tagList.unshift({id:-1,name:"全部"});
+        this.materialList = DataManager.inst.getAllMaterials();
+        this.tagList = [...DataManager.inst.getAllTags()];  // 复制一份，避免污染源数据
 
-        this.showMaterialIdList = allData.tagRelationMap[this.filterTagId];
-        
+        this.showMaterialList = DataManager.inst.getMaterialsByTag(this.filterTagId);
 
         // 隐藏其他页面
         this.pageMaterialDetail.active = false;
@@ -107,11 +105,18 @@ export class MaterialPanel extends Component {
                 createTime: Date.now()
             };
 
-            allData.nextIds.material += 1;
-            allData.materialList.push(newMaterial);
-            StorageManager.inst.setObj(STORAGE_KEY, allData);
+            // allData.nextIds.material += 1;
+            // allData.materialList.push(newMaterial);
+            // StorageManager.inst.setObj(STORAGE_KEY, allData);
+
+            const addedMaterial = DataManager.inst.addMaterial(newMaterial);
+            console.log("添加前数据：",this.showMaterialList);
+            console.log("更新的素材",addedMaterial);
 
             this.addMaterialToData(newMaterial);
+            console.log("添加后数据：",this.showMaterialList);
+            this.showMaterialList = DataManager.inst.getMaterialsByTag(this.filterTagId);
+            console.log("添加后数据：",this.showMaterialList);
             this.refreshListView();
         });
     }
@@ -140,10 +145,9 @@ export class MaterialPanel extends Component {
         const itemGap = 10;
 
         //B.遍历数据，创建对应的Item
-        for (let i = 0; i < this.showMaterialIdList.length; i++) {
-            const materialId = this.showMaterialIdList[i];
-            const material = this.materialList.find(m => m.id === materialId);
-            const path = material.name;
+        for (let i = 0; i < this.showMaterialList.length; i++) {
+            const material = this.showMaterialList[i];
+            const path = material.fileName;
             const ratio = material.height / material.width;
             const displayWidth = 355;
             const displayHeight = displayWidth * ratio
