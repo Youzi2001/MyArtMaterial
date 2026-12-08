@@ -176,7 +176,7 @@ export class TagEditPanel extends Component {
 
     private refreshAllTagListView() {
         this.allTagListNode.removeAllChildren();
-        for (let i = 0; i < this.allTagList.length; i ++) {
+        for (let i = 1; i < this.allTagList.length; i ++) {
             const tag = this.allTagList[i];
             const tagText = tag.name;
             let hasSelected = this._data.tags.includes(tag.id);

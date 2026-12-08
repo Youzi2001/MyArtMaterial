@@ -74,7 +74,7 @@ export class MaterialPanel extends Component {
 
         // 刷新页面
         this.refreshListView();
-        this.refreshTagConten();
+        this.refreshTagContent();
     }
 
 
@@ -95,9 +95,7 @@ export class MaterialPanel extends Component {
             const originalWidth = spriteFrame.width;
             const originalHeight = spriteFrame.height;
         
-            const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
             const newMaterial : MaterialData = {
-                id: allData.nextIds.material,
                 fileName: newMaterialPath,
                 tags: [],
                 height: originalHeight,
@@ -105,18 +103,10 @@ export class MaterialPanel extends Component {
                 createTime: Date.now()
             };
 
-            // allData.nextIds.material += 1;
-            // allData.materialList.push(newMaterial);
-            // StorageManager.inst.setObj(STORAGE_KEY, allData);
-
             const addedMaterial = DataManager.inst.addMaterial(newMaterial);
-            console.log("添加前数据：",this.showMaterialList);
-            console.log("更新的素材",addedMaterial);
+            this.materialList = DataManager.inst.getAllMaterials();
 
-            this.addMaterialToData(newMaterial);
-            console.log("添加后数据：",this.showMaterialList);
             this.showMaterialList = DataManager.inst.getMaterialsByTag(this.filterTagId);
-            console.log("添加后数据：",this.showMaterialList);
             this.refreshListView();
         });
     }
@@ -195,7 +185,7 @@ export class MaterialPanel extends Component {
         }
     }
 
-    private refreshTagConten() {
+    private refreshTagContent() {
         this.tagConetnt.removeAllChildren();
         
         for (let i=0; i<this.tagList.length; i++) {
@@ -226,10 +216,9 @@ export class MaterialPanel extends Component {
         item.setSelected(newSelected);
         this.filterTagId = item.id;
 
-        const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
-        this.showMaterialIdList = allData.tagRelationMap[this.filterTagId];
+        this.showMaterialList = DataManager.inst.getMaterialsByTag(this.filterTagId);
         
-        this.refreshTagConten();
+        this.refreshTagContent();
         // 加上筛选功能
         this.refreshListView();
     }
