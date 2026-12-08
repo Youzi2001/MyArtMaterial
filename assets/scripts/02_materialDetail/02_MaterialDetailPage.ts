@@ -86,15 +86,11 @@ export class MaterialDetailPage extends Component {
         // 加载标签列表
         const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
         const tagIdList = this._data.tags;
-        console.log("当前素材",this._data);
-        console.log("当前素材标签列表",tagIdList);
-        console.log("所有素材列表",allData);
         this.tagContent.removeAllChildren();
 
         for (let i = 0; i < tagIdList.length; i++) {
             const tagId = tagIdList[i];
             const tag = allData.tagList.find(tag => tag.id === tagId);
-            console.log(tagId,tag);
 
             const newItem = instantiate(this.tagItemPrefab);
             const itemComp = newItem.getComponent(TagItem);
@@ -106,7 +102,6 @@ export class MaterialDetailPage extends Component {
         }
 
         const btnTagEdit = instantiate(this.btnTagEditPrefab);
-        console.log("编辑按钮预制体实例",btnTagEdit)
         const btnComp = btnTagEdit.getComponent(Button);
         btnComp.node.on(Button.EventType.CLICK, this.onBtnOpenTagEditPage, this);
         this.tagContent.addChild(btnTagEdit);

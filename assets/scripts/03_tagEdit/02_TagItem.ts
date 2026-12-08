@@ -65,10 +65,10 @@ export const TAG_STYLE_MAP: Record<TagStyleKey, TagStylePreset> = {
         unselected: { bg: '#FFFFFF', border:'#C8C8C8', text:'#000000' },
     },
     [TagStyleKey.ListFilter]:{
-        fontSize: 16, paddingH: 10, paddingV: 3, radius: 4,
-        showBorder: false, borderWidth: 2, closeBtnWidth: 24,
-        selected: { bg:'#DCF0FF', border:'#3296FF', text:'#3296FF' },
-        unselected: { bg: '#f0f0f0', border:'#C8C8C8', text:'#000000' },
+        fontSize: 20, paddingH: 18, paddingV: 4, radius: 16,
+        showBorder: true, borderWidth: 4, closeBtnWidth: 24,
+        selected: { bg:'#FAEDE6', border:'#EBD3C5', text:'#9C451F' },
+        unselected: { bg: '#ffffff', border:'#e4e1d9', text:'#7d7d83' },
     },
 }
 
