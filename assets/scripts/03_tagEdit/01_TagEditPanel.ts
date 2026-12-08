@@ -5,6 +5,7 @@ import { FlowLayout } from '../00_common/04_FlowLayout';
 import { MaterialData, TagData } from '../00_common/02_DataTypes';
 import EventManager, { EventName } from '../00_common/05_EventManager';
 import { TagItem, TagStyleKey } from './02_TagItem';
+import { DataManager } from '../00_common/06_DataManager';
 const { ccclass, property } = _decorator;
 
 @ccclass('TagEditPanel')
@@ -163,15 +164,17 @@ export class TagEditPanel extends Component {
         this.drawer.active = false;
         this.panel.setPosition(0,-this.panelHeight,0);
         if (this.isCorrect) {
-            const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
-            const material = allData.materialList.find(m => m.id === this._data.id);
-            material.tags = Array.from(this._selectedTagItemMap.keys());
-            StorageManager.inst.setObj(STORAGE_KEY,allData);
+            // const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
+            // const material = allData.materialList.find(m => m.id === c);
+            // material.tags = Array.from(this._selectedTagItemMap.keys());
+            // StorageManager.inst.setObj(STORAGE_KEY,allData);
 
-            // 保存完，广播数据变了，带上被改的素材id
-            EventManager.emit(EventName.MATERIAL_DATA_CHANGED,this._data.id);
+            // // 保存完，广播数据变了，带上被改的素材id
+            // EventManager.emit(EventName.MATERIAL_DATA_CHANGED,this._data.id);
+            DataManager.inst.materialChangeTag(this._data.id, Array.from(this._selectedTagItemMap.keys()));
         }
         this._selectedTagItemMap.clear();
+        console.log("修改后的素材数据：",DataManager.inst.getAllMaterials());
     }
 
     private refreshAllTagListView() {

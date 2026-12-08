@@ -76,6 +76,13 @@ export class DataManager {
     public getAllTags(): TagData[] {
         return this._data.tagList;
     }
+
+    public materialChangeTag(materialId: number, tagIds:number[]){
+        const m = this._data.materialList.find(m => m.id === materialId);
+        m.tags = tagIds;
+        this.save();
+        EventManager.emit(EventName.MATERIAL_DATA_CHANGED, materialId);
+    }
 }
 
 

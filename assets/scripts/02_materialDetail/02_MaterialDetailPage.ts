@@ -8,6 +8,7 @@ import { AllData, STORAGE_KEY, createDefaultData } from '../00_common/02_DataTyp
 import { StorageManager } from '../00_common/03_StorageManager';
 import { FlowLayout } from '../00_common/04_FlowLayout';
 import EventManager, { EventName } from '../00_common/05_EventManager';
+import { DataManager } from '../00_common/06_DataManager';
 import { TagEditPanel } from '../03_tagEdit/01_TagEditPanel';
 import { TagItem, TagStyleKey } from '../03_tagEdit/02_TagItem';
 const { ccclass, property } = _decorator;
@@ -43,7 +44,6 @@ export class MaterialDetailPage extends Component {
         // 使用箭头函数或bind确保this指向当前组件实例
         this._onDataChangedCallback = (data: any) => {
             this.handleDataUpdata(data);
-            //console.log("注册监听")
         };
 
         EventManager.on(EventName.MATERIAL_DATA_CHANGED, this._onDataChangedCallback, this);
@@ -57,14 +57,9 @@ export class MaterialDetailPage extends Component {
     }
 
     private handleDataUpdata(data: any) {
-        console.log('接收到广播：',data);
-        console.log('当前页数据',this._data);
-
         // 根据数据类型刷新UI
         if (data === this._data.id) {
-            const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
-            this._data = allData.materialList.find(m => m.id === data);
-            console.log("更新素材",this._data);
+            this._data = DataManager.inst.getAllMaterials().find(m => m.id === data);
             this.refreshView();
         }
     }

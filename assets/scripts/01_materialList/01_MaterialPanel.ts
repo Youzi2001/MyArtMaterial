@@ -7,8 +7,6 @@
 */
 
 import { _decorator,PageView, director,SpriteFrame, UITransform, Component, Node, Prefab, instantiate, Layout, ScrollView, find, Button,Sprite, resources } from 'cc';
-import { AllData, STORAGE_KEY, createDefaultData,TagData } from '../00_common/02_DataTypes';
-import { StorageManager } from '../00_common/03_StorageManager';
 import EventManager, { EventName } from '../00_common/05_EventManager';
 import { MaterialItem } from './02_MaterialItem'; 
 import { MaterialDetailPanel } from '../02_materialDetail/01_MaterialDetailPanel';
@@ -55,7 +53,7 @@ export class MaterialPanel extends Component {
 
     // 模拟的数据源：存储素材图片的路径
     private materialList: string[] = [];
-    private tagList: TagData[] = [];
+    private tagList: string[] = [];
     private filterTagId: number = -1;
     private showMaterialList: string[] = [];
 
@@ -111,14 +109,6 @@ export class MaterialPanel extends Component {
         });
     }
 
-
-
-    /**
-     * 更新数据模型
-     */
-    private addMaterialToData(path: string) {
-        this.materialList.push(path);
-    }
 
     /**
      * 根据数据刷新列表视图
