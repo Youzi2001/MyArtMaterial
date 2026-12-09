@@ -161,9 +161,9 @@
     "_dstBlendFactor": 4,
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 255,
-      "b": 255,
+      "r": 156,
+      "g": 69,
+      "b": 31,
       "a": 255
     },
     "_string": "编辑标签",
@@ -270,9 +270,9 @@
     "_dstBlendFactor": 4,
     "_color": {
       "__type__": "cc.Color",
-      "r": 50,
-      "g": 197,
-      "b": 241,
+      "r": 250,
+      "g": 237,
+      "b": 230,
       "a": 255
     },
     "_spriteFrame": {

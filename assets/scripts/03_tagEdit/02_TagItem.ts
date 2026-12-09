@@ -47,21 +47,21 @@ export enum TagStyleKey {
 /** 样式预设配置 */
 export const TAG_STYLE_MAP: Record<TagStyleKey, TagStylePreset> = {
     [TagStyleKey.EditAll]: {
-        fontSize: 22, paddingH: 20, paddingV: 6, radius: 6,
+        fontSize: 22, paddingH: 20, paddingV: 6, radius: 8,
         showBorder: true, borderWidth: 3, closeBtnWidth: 24,
-        selected: { bg:'#DCF0FF', border:'#3296FF', text:'#3296FF' },
-        unselected: { bg: '#FFFFFF', border:'#C8C8C8', text:'#000000' },
+        selected: { bg:'#FAEDE6', border:'#EBD3C5', text:'#9C451F' },
+        unselected: { bg: '#ffffff', border:'#e4e1d9', text:'#7d7d83' },
     },
     [TagStyleKey.EditChosen]:{
-        fontSize: 22, paddingH: 16, paddingV: 6, radius: 6,
+        fontSize: 22, paddingH: 16, paddingV: 6, radius: 8,
         showBorder: true, borderWidth: 3, closeBtnWidth: 24,
-        selected: { bg:'#DCF0FF', border:'#3296FF', text:'#3296FF' },
-        unselected: { bg: '#FFFFFF', border:'#C8C8C8', text:'#000000' },
+        selected: { bg:'#FAEDE6', border:'#EBD3C5', text:'#9C451F'},
+        unselected: { bg: '#ffffff', border:'#e4e1d9', text:'#7d7d83' },
     },
     [TagStyleKey.DetailBind]:{
-        fontSize: 18, paddingH: 10, paddingV: 2, radius: 4,
-        showBorder: true, borderWidth: 2, closeBtnWidth: 24,
-        selected: { bg:'#DCF0FF', border:'#3296FF', text:'#3296FF' },
+        fontSize: 18, paddingH: 10, paddingV: 2, radius: 6,
+        showBorder: false, borderWidth: 2, closeBtnWidth: 24,
+        selected: { bg:'#F5F1EA', border:'#3296FF', text:'#7d7d83' },
         unselected: { bg: '#FFFFFF', border:'#C8C8C8', text:'#000000' },
     },
     [TagStyleKey.ListFilter]:{
