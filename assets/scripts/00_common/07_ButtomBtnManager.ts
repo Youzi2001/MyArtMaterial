@@ -4,8 +4,8 @@ const { ccclass, property } = _decorator;
 // 定义按钮状态配置类
 @ccclass('ButtonConfig')
 export class ButtonConfig {
-    @property({type: Button, displayName:"按钮组件"})
-    buttonNode: Button = null;
+    @property({type: Node, displayName:"按钮组件"})
+    buttonNode: Node = null;
 
     @property({type: Node, displayName:"目标页面节点"})
     targetPageNode: Node = null;
