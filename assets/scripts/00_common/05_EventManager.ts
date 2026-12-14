@@ -3,8 +3,10 @@ import { EventTarget } from "cc";
 // 定义事件名称常量，避免硬编码字符串出错
 // 可以往里面添加更多事件
 export enum EventName  {
-    MATERIAL_DATA_CHANGED = 'MATERIAL_DATA_CHANGED', // 素材数据发生变更
-    ALLDATA_ADD_MATERIAL = 'ALLDATA_ADD_MATERIAL',  // 增加素材数据
+    MATERIAL_DATA_CHANGED = 'MATERIAL_DATA_CHANGED',    // 素材数据发生变更
+    ALLDATA_ADD_MATERIAL = 'ALLDATA_ADD_MATERIAL',      // 增加素材数据
+    TAG_DATA_CHANGED = 'TAG_DATA_CHANGED',              // 标签数据发生变更
+    ALLDATA_ADD_TAG = 'ALLDATA_ADD_TAG',                // 增加标签
 }
 
 

@@ -58,6 +58,13 @@ export class DataManager {
         return m;
     }
 
+    public addTag(info: Omit<TagData,'id'>): TagData {
+        const t: TagData = { ...info, id: this._data.nextIds.tag++};
+        this._data.tagList.push(t);
+        EventManager.emit(EventName.ALLDATA_ADD_TAG);
+        return t;
+    }
+
     private save(): void { StorageManager.inst.setObj(STORAGE_KEY, this._data); }
 
     private load(): void {
