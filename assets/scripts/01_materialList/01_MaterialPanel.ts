@@ -6,7 +6,7 @@
 3、视图层：遍历数组 → 动态实例化预制体（Item）→ 设置图片 → 放入ScrollView的Content节点下
 */
 
-import { _decorator,PageView, director,SpriteFrame, UITransform, Component, Node, Prefab, instantiate, Layout, ScrollView, find, Button,Sprite, resources } from 'cc';
+import { _decorator,PageView, director,SpriteFrame, UITransform, Component, Node, Prefab, instantiate, Layout, ScrollView, find, Button,Sprite, resources, Widget } from 'cc';
 import EventManager, { EventName } from '../00_common/05_EventManager';
 import { MaterialItem } from './02_MaterialItem'; 
 import { MaterialDetailPanel } from '../02_materialDetail/01_MaterialDetailPanel';
@@ -129,9 +129,10 @@ export class MaterialPanel extends Component {
             const material = this.showMaterialList[i];
             const path = material.fileName;
             const ratio = material.height / material.width;
-            const displayWidth = 355;
-            const displayHeight = displayWidth * ratio
+            const displayWidth = this.col0.getComponent(UITransform).width;
+            const displayHeight = Math.round(displayWidth * ratio);
 
+            console.log("图片尺寸：",displayWidth,displayHeight);
             // 1、实例化预制体 + 设置尺寸锚点
             const newItem = instantiate(this.itemPrefab);
             const itemUI = newItem.getComponent(UITransform);

@@ -7,7 +7,7 @@
  * 属于展示组件，只需要把数据画出来，所以直接接收完整数据，后续增加字段不需要该接口，与数据层解耦
  */
 
-import { _decorator, Component, Node, Sprite, resources, SpriteFrame, Button } from 'cc';
+import { _decorator, Component, Node, Sprite, resources, UITransform, SpriteFrame, Button } from 'cc';
 import { MaterialData } from '../00_common/02_DataTypes';
 const { ccclass, property } = _decorator;
 
