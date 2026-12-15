@@ -64,9 +64,6 @@ export class MaterialDetailPage extends Component {
         }
     }
 
-    onLoad() {   
-    }
-
     public setData(data: MaterialData) {
         this._data = data;
         this.refreshView();
@@ -84,13 +81,14 @@ export class MaterialDetailPage extends Component {
         this.loadImage(this._data.fileName,displayWidth,displayHeight);
 
         // 加载标签列表
-        const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
         const tagIdList = this._data.tags;
+        const tagDataList = DataManager.inst.getAllTags();
+
         this.tagContent.removeAllChildren();
 
         for (let i = 0; i < tagIdList.length; i++) {
             const tagId = tagIdList[i];
-            const tag = allData.tagList.find(tag => tag.id === tagId);
+            const tag = tagDataList.find(tag => tag.id === tagId);
 
             const newItem = instantiate(this.tagItemPrefab);
             const itemComp = newItem.getComponent(TagItem);

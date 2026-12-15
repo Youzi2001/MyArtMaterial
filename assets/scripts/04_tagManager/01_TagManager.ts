@@ -1,6 +1,7 @@
 import { _decorator, Component, Node, Prefab,instantiate } from 'cc';
 import { DataManager } from '../00_common/06_DataManager';
 import { TagManagerListItem } from './02_TagManagerListItem';
+import { DeletaTagDialog } from './04_DeletaTagDialog';
 import EventManager, { EventName } from '../00_common/05_EventManager';
 const { ccclass, property } = _decorator;
 
@@ -12,7 +13,11 @@ export class TagManager extends Component {
     @property(Prefab)
     tagListItemPrefab: Prefab = null;
 
-    private tagList: string[] = [];
+    @property(Node)
+    tagDeleteDialogNode: Node = null;
+
+    private tagList: TagData[] = [];
+    private _onDataChangedCallback: Function = null;
 
     onEnable() {
         // 注册监听
@@ -20,13 +25,13 @@ export class TagManager extends Component {
         this._onDataChangedCallback = (data: any) => {
             this.handleDataUpdata(data);
         };
-        EventManager.on(EventName.ALLDATA_ADD_TAG, this._onDataChangedCallback, this);
+        EventManager.on(EventName.ALLDATA_TAG_CHANGED, this._onDataChangedCallback, this);
     }
 
     onDisable() {
         // 取消监听，防止内存泄漏
         if(this._onDataChangedCallback) {
-            EventManager.off(EventName.ALLDATA_ADD_TAG, this._onDataChangedCallback, this);
+            EventManager.off(EventName.ALLDATA_TAG_CHANGED, this._onDataChangedCallback, this);
         }
     }
 
@@ -36,6 +41,7 @@ export class TagManager extends Component {
 
     onLoad() {
         this.tagList = DataManager.inst.getAllTags();
+        this.tagDeleteDialogNode.active = false;
         this.refreshTagListView();
     }
 
@@ -47,10 +53,17 @@ export class TagManager extends Component {
             const tagItem = instantiate(this.tagListItemPrefab);
             if(tagItem) {
                 const itemComp = tagItem.getComponent(TagManagerListItem);
-                itemComp.setTagName(tag.name);
+                itemComp.setTagData(tag);
+                itemComp.setClickCallback(this.openTagDeleteDialog.bind(this));
             }
             this.tagListContent.addChild(tagItem);
         }
+    }
+
+    private openTagDeleteDialog(data: TagData) {
+        this.tagDeleteDialogNode.active = true;
+        const dialogComp = this.tagDeleteDialogNode.getComponent(DeletaTagDialog);
+        dialogComp.setTagData(data);
     }
 
 }

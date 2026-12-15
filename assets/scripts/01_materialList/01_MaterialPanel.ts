@@ -57,12 +57,19 @@ export class MaterialPanel extends Component {
     private filterTagId: number = -1;
     private showMaterialList: string[] = [];
 
+    onEnable() {
+        console.log("执行onenable")
+        // 切换到当前页面时
+        // 刷新页面
+        this.refreshListView();
+        this.refreshTagContent();
+    }
 
 
     onLoad(){
         // 加载数据
         this.materialList = DataManager.inst.getAllMaterials();
-        this.tagList = [...DataManager.inst.getAllTags()];  // 复制一份，避免污染源数据
+        this.tagList = DataManager.inst.getAllTags(); 
 
         this.showMaterialList = DataManager.inst.getMaterialsByTag(this.filterTagId);
 
@@ -132,7 +139,6 @@ export class MaterialPanel extends Component {
             const displayWidth = this.col0.getComponent(UITransform).width;
             const displayHeight = Math.round(displayWidth * ratio);
 
-            console.log("图片尺寸：",displayWidth,displayHeight);
             // 1、实例化预制体 + 设置尺寸锚点
             const newItem = instantiate(this.itemPrefab);
             const itemUI = newItem.getComponent(UITransform);

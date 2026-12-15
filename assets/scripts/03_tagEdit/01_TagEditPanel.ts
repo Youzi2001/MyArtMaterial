@@ -55,8 +55,7 @@ export class TagEditPanel extends Component {
 
 
     onLoad() {
-        const allData: AllData = StorageManager.inst.getObj(STORAGE_KEY,createDefaultData());
-        this.allTagList = allData.tagList || [];
+        this.allTagList = DataManager.inst.getAllTags();
 
         this.panelHeight = this.panel.getComponent(UITransform).height;
         this.topHeight = this.top.getComponent(UITransform).height;
@@ -198,9 +197,10 @@ export class TagEditPanel extends Component {
                 this._selectedTagItemMap.set(tag.id,itemComp);
             }
         }
-
-        const btnAddTagNode = instantiate(this.btnAddTagPrefab); 
-        this.allTagListNode.addChild(btnAddTagNode);
+        
+        // 先不在标签编辑页面增加添加标签按钮
+        // const btnAddTagNode = instantiate(this.btnAddTagPrefab); 
+        // this.allTagListNode.addChild(btnAddTagNode);
 
         // 等一帧，让tagitem的尺寸计算完
         this.scheduleOnce(() => {

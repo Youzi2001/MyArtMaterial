@@ -29,11 +29,17 @@ export class ButtomBtnManager extends Component {
                     this.switchPage(config);
                 },this);
             }
+            if (config.targetPageNode) {
+                config.targetPageNode.active = false;
+            }
         }
 
         // 设置初始显示的页面
-        if (this.buttonConfigs.length > 0) {
-            this.switchPage(this.buttonConfigs[0]);
+        const firstConfig = this.buttonConfigs[0];
+        if (firstConfig?.targetPageNode) {
+            firstConfig.targetPageNode.active = true;
+            this.currentPageNode = firstConfig.targetPageNode;
+            this.refreshButtonStates(firstConfig);
         }
     }
 

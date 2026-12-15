@@ -5,7 +5,7 @@ import { EventTarget } from "cc";
 export enum EventName  {
     MATERIAL_DATA_CHANGED = 'MATERIAL_DATA_CHANGED',    // 素材数据发生变更
     ALLDATA_ADD_MATERIAL = 'ALLDATA_ADD_MATERIAL',      // 增加素材数据
-    TAG_DATA_CHANGED = 'TAG_DATA_CHANGED',              // 标签数据发生变更
+    ALLDATA_TAG_CHANGED = 'ALLDATA_TAG_CHANGED',              // 标签数据发生变更
     ALLDATA_ADD_TAG = 'ALLDATA_ADD_TAG',                // 增加标签
 }
 

@@ -34,14 +34,14 @@
     "_active": true,
     "_components": [
       {
-        "__id__": 36
+        "__id__": 37
       },
       {
-        "__id__": 38
+        "__id__": 39
       }
     ],
     "_prefab": {
-      "__id__": 40
+      "__id__": 41
     },
     "_lpos": {
       "__type__": "cc.Vec3",
@@ -622,7 +622,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "BtnEdit",
+    "_name": "BtnDeleteTag",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -645,7 +645,7 @@
       }
     ],
     "_prefab": {
-      "__id__": 35
+      "__id__": 36
     },
     "_lpos": {
       "__type__": "cc.Vec3",
@@ -721,12 +721,12 @@
     "_dstBlendFactor": 4,
     "_color": {
       "__type__": "cc.Color",
-      "r": 66,
-      "g": 66,
-      "b": 66,
+      "r": 182,
+      "g": 87,
+      "b": 87,
       "a": 255
     },
-    "_string": "编辑",
+    "_string": "删除",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 20,
@@ -820,7 +820,11 @@
     "__prefab": {
       "__id__": 34
     },
-    "clickEvents": [],
+    "clickEvents": [
+      {
+        "__id__": 35
+      }
+    ],
     "_interactable": true,
     "_transition": 0,
     "_normalColor": {
@@ -865,6 +869,14 @@
     "fileId": "a6GNO+e9xNhb1lTS7O6jFu"
   },
   {
+    "__type__": "cc.ClickEvent",
+    "target": null,
+    "component": "",
+    "_componentId": "",
+    "handler": "",
+    "customEventData": ""
+  },
+  {
     "__type__": "cc.PrefabInfo",
     "root": {
       "__id__": 1
@@ -887,7 +899,7 @@
     },
     "_enabled": true,
     "__prefab": {
-      "__id__": 37
+      "__id__": 38
     },
     "_contentSize": {
       "__type__": "cc.Size",
@@ -915,10 +927,13 @@
     },
     "_enabled": true,
     "__prefab": {
-      "__id__": 39
+      "__id__": 40
     },
     "lblTagName": {
       "__id__": 21
+    },
+    "btnDeleteTag": {
+      "__id__": 33
     },
     "_id": ""
   },

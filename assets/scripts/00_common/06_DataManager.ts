@@ -61,8 +61,30 @@ export class DataManager {
     public addTag(info: Omit<TagData,'id'>): TagData {
         const t: TagData = { ...info, id: this._data.nextIds.tag++};
         this._data.tagList.push(t);
-        EventManager.emit(EventName.ALLDATA_ADD_TAG);
+        EventManager.emit(EventName.ALLDATA_TAG_CHANGED);
         return t;
+    }
+
+    public deleteTag(tagId: number) {
+        const affectedMaterialIds = this._data.tagRelationMap[tagId] || [];
+        affectedMaterialIds.forEach(matId => {
+            const material = this._data.materialList.find(m => m.id === matId);
+
+            if(material) {
+                material.tags = material.tags.filter(id => id !== tagId);
+                EventManager.emit(EventName.MATERIAL_DATA_CHANGED,material.id);
+            }
+        });
+        
+        delete this._data.tagRelationMap[tagId];
+
+        const index = this._data.tagList.findIndex(t => t.id === tagId);
+        if(index !== -1) {
+            this._data.tagList.splice(index,1);
+        }
+        EventManager.emit(EventName.ALLDATA_TAG_CHANGED);
+        this.rebuildTagIndex();
+        return;
     }
 
     private save(): void { StorageManager.inst.setObj(STORAGE_KEY, this._data); }
